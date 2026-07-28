@@ -1,0 +1,38 @@
+services:
+  icecast:
+    image: moul/icecast
+    container_name: icecast_server
+    volumes:
+      - ./icecast.xml:/etc/icecast2/icecast.xml
+    ports:
+      - "8000:8000"
+
+  db:
+    image: postgres:15-alpine
+    container_name: radio_db
+    environment:
+      - POSTGRES_USER=radio_user
+      - POSTGRES_PASSWORD=radio_password
+      - POSTGRES_DB=radio_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  liquidsoap:
+    image: ghcr.io/savonet/liquidsoap:main
+    container_name: liquidsoap_bot
+    volumes:
+      # On lui donne le script de configuration
+      - ./radio.liq:/radio.liq
+      # On lui donne accès au dossier de musiques
+      - ./musiques:/var/lib/liquidsoap/music
+    depends_on:
+      - icecast
+    # L'image officielle utilise déjà "liquidsoap" comme commande par défaut
+    command: ["/radio.liq"]
+    # On le relance automatiquement s'il plante (utile si Icecast n'est pas encore prêt)
+    restart: always
+
+volumes:
+  postgres_data:
