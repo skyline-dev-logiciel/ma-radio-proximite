@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
 export default function Programmes() {
   const [programmes, setProgrammes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +25,7 @@ export default function Programmes() {
 
   const fetchProgrammes = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/programmes');
+      const response = await fetch(`${API_BASE}/programmes`);
       const data = await response.json();
       setProgrammes(data);
       setLoading(false);
@@ -33,7 +35,7 @@ export default function Programmes() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5000/api/login', {
+      const response = await fetch(`${API_BASE}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: passwordInput })
@@ -54,7 +56,7 @@ export default function Programmes() {
   const handleAddProgramme = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5000/api/programmes', {
+      const response = await fetch(`${API_BASE}/programmes`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -72,7 +74,7 @@ export default function Programmes() {
   const handleDelete = async (id) => {
     if (!window.confirm("Supprimer cette émission ?")) return;
     try {
-      await fetch(`http://localhost:5000/api/programmes/${id}`, {
+      await fetch(`${API_BASE}/programmes/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + localStorage.getItem('adminToken') }
       });
@@ -83,7 +85,7 @@ export default function Programmes() {
   const handleUpdate = async (e, id) => {
     e.preventDefault();
     try {
-      const response = await fetch(`http://localhost:5000/api/programmes/${id}`, {
+      const response = await fetch(`${API_BASE}/programmes/${id}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const pool = require('../config/db');
+const programmeController = require('../controllers/programmeController');
 const verifyAdmin = require('../middlewares/auth');
 
 // GET : Récupérer tous les programmes
-router.get('/', async (req, res) => {
+router.get('/', programmeController.getProgrammes);
   try {
     const result = await pool.query('SELECT * FROM programmes ORDER BY id ASC');
     res.json(result.rows);
@@ -13,22 +13,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST : Ajouter un programme (Protégé)
-router.post('/', verifyAdmin, async (req, res) => {
-  try {
-    const { jour, heure, nom, animateur, couleur } = req.body;
-    const result = await pool.query(
-      'INSERT INTO programmes (jour, heure, nom, animateur, couleur) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-      [jour, heure, nom, animateur, couleur]
-    );
-    res.status(201).json(result.rows[0]);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+router.post('/', verifyAdmin, programmeController.createProgramme);
 
-// PUT : Modifier un programme (Protégé)
-router.put('/:id', verifyAdmin, async (req, res) => {
+router.put('/:id', verifyAdmin, programmeController.updateProgramme);
   try {
     const { id } = req.params;
     const { jour, heure, nom, animateur, couleur } = req.body;
@@ -43,15 +30,6 @@ router.put('/:id', verifyAdmin, async (req, res) => {
   }
 });
 
-// DELETE : Supprimer un programme (Protégé)
-router.delete('/:id', verifyAdmin, async (req, res) => {
-  try {
-    const { id } = req.params;
-    await pool.query('DELETE FROM programmes WHERE id = $1', [id]);
-    res.json({ message: 'Programme supprimé avec succès' });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+router.delete('/:id', verifyAdmin, programmeController.deleteProgramme);
 
 module.exports = router;

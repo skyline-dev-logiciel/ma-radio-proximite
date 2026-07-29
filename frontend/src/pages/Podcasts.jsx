@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
 export default function Podcasts() {
   const [podcasts, setPodcasts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,7 +22,7 @@ export default function Podcasts() {
     if (localStorage.getItem('adminToken')) setIsAdmin(true);
     const fetchPodcasts = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/podcasts');
+        const response = await fetch(`${API_BASE}/podcasts`);
         const data = await response.json();
         setPodcasts(data);
         setLoading(false);
@@ -32,7 +34,7 @@ export default function Podcasts() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5000/api/login', {
+      const response = await fetch(`${API_BASE}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: passwordInput })
@@ -62,7 +64,7 @@ export default function Podcasts() {
         formData.append('fichiers_audio', fichiersAudio[i]);
       }
 
-      const response = await fetch('http://localhost:5000/api/podcasts', {
+      const response = await fetch(`${API_BASE}/podcasts`, {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + localStorage.getItem('adminToken') },
         body: formData
@@ -87,7 +89,7 @@ export default function Podcasts() {
     if (!window.confirm("Voulez-vous vraiment supprimer ce podcast ?")) return;
 
     try {
-      await fetch(`http://localhost:5000/api/podcasts/${id}`, {
+      await fetch(`${API_BASE}/podcasts/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + localStorage.getItem('adminToken') }
       });
@@ -102,7 +104,7 @@ export default function Podcasts() {
   const handleUpdate = async (e, id) => {
     e.preventDefault();
     try {
-      const response = await fetch(`http://localhost:5000/api/podcasts/${id}`, {
+      const response = await fetch(`${API_BASE}/podcasts/${id}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',
@@ -201,7 +203,7 @@ export default function Podcasts() {
                 </div>
                 {pod.fichier_url ? (
                   <audio controls className="w-full mt-2">
-                    <source src={`http://localhost:5000${pod.fichier_url}`} type="audio/mpeg" />
+                    <source src={`${pod.fichier_url}`} type="audio/mpeg" />
                   </audio>
                 ) : (
                   <p className="text-sm text-gray-400 italic">Aucun fichier audio.</p>

@@ -5,20 +5,25 @@ import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import Home from './pages/Home';
 import Podcasts from './pages/Podcasts';
 import Programmes from './pages/Programmes';
+import Admin from './pages/Admin';
+
+const ICECAST_BASE = import.meta.env.VITE_ICECAST_BASE || '/icecast';
 
 function App() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [titreEnCours, setTitreEnCours] = useState("En attente du titre...");
+  const [titreEnCours, setTitreEnCours] = useState('En attente du titre...');
   const audioRef = useRef(null);
 
-  const fluxAudio = "http://localhost:8000/stream";
+  const fluxAudio = `${ICECAST_BASE}/stream`;
 
   const togglePlay = () => {
     const audio = audioRef.current;
+    if (!audio) return;
+
     if (isPlaying) {
       audio.pause();
     } else {
-      audio.play().catch(e => console.log("Erreur de lecture:", e));
+      audio.play().catch((e) => console.log('Erreur de lecture:', e));
     }
     setIsPlaying(!isPlaying);
   };
@@ -26,13 +31,13 @@ function App() {
   useEffect(() => {
     const fetchTitre = async () => {
       try {
-        const response = await fetch('/icecast/status-json.xsl');
+        const response = await fetch(`${ICECAST_BASE}/status-json.xsl`);
         const data = await response.json();
-        if (data.icestats && data.icestats.source) {
-          setTitreEnCours(data.icestats.source.title || "Titre inconnu");
-        }
+        const source = data?.icestats?.source;
+        const title = Array.isArray(source) ? source[0]?.title : source?.title;
+        setTitreEnCours(title || 'Titre inconnu');
       } catch (error) {
-        console.log("Impossible de récupérer le titre");
+        console.log('Impossible de récupérer le titre');
       }
     };
     fetchTitre();
@@ -50,6 +55,7 @@ function App() {
         <Link to="/" className="text-gray-300 hover:text-white font-bold transition-colors">Accueil</Link>
         <Link to="/programmes" className="text-gray-300 hover:text-white font-bold transition-colors">Programmes</Link>
         <Link to="/podcasts" className="text-gray-300 hover:text-white font-bold transition-colors">Podcasts</Link>
+        <Link to="/admin" className="text-gray-300 hover:text-white font-bold transition-colors">Admin</Link>
       </nav>
 
       {/* La zone où les pages s'affichent */}
@@ -58,6 +64,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/podcasts" element={<Podcasts />} />
           <Route path="/programmes" element={<Programmes />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </div>
 
